@@ -1,22 +1,55 @@
-// Demonstration crop matching using approximate ranges; not a validated ML model.
-const crops=[
-{name:"Rice",e:"🌾",d:"Warm, humid conditions and substantial water availability.",n:[60,120],p:[20,60],k:[20,60],ph:[5,7],temperature:[20,35],humidity:[65,95],rainfall:[1000,2500],tips:["Plan reliable water management.","Choose a locally recommended variety.","Check drainage and local planting dates."]},
-{name:"Wheat",e:"🌿",d:"A cool-season cereal; avoid excessive heat during grain development.",n:[50,120],p:[20,60],k:[20,60],ph:[6,7.5],temperature:[10,25],humidity:[40,70],rainfall:[300,900],tips:["Check local sowing windows.","Avoid waterlogging.","Use a district-recommended variety."]},
-{name:"Maize",e:"🌽",d:"Versatile crop that needs suitable warmth and moisture.",n:[60,140],p:[25,70],k:[25,80],ph:[5.5,7.5],temperature:[18,32],humidity:[50,85],rainfall:[500,1200],tips:["Ensure good drainage.","Follow soil-test nutrient advice.","Consider irrigation during dry spells."]},
-{name:"Cotton",e:"☁️",d:"Warm-season crop commonly grown in well-drained soils.",n:[40,100],p:[20,60],k:[30,80],ph:[5.5,8],temperature:[21,35],humidity:[40,75],rainfall:[500,1100],tips:["Avoid waterlogged fields.","Use locally approved varieties.","Monitor pests through the season."]},
-{name:"Groundnut",e:"🥜",d:"Often performs in warm conditions and well-drained soils.",n:[10,40],p:[20,60],k:[20,60],ph:[5.5,7],temperature:[20,32],humidity:[45,75],rainfall:[500,1000],tips:["Avoid standing water.","Check calcium and sulphur needs.","Use quality seed."]},
-{name:"Chickpea",e:"🫘",d:"Cool-season pulse that generally prefers moderate moisture.",n:[10,40],p:[20,60],k:[15,50],ph:[6,8],temperature:[15,30],humidity:[30,60],rainfall:[300,700],tips:["Avoid excess irrigation.","Use locally suitable varieties.","Follow local pest advice."]},
-{name:"Millet",e:"🌾",d:"Some millet types tolerate drier conditions; type is region-specific.",n:[20,70],p:[15,50],k:[15,50],ph:[5,7.5],temperature:[25,35],humidity:[30,65],rainfall:[300,800],tips:["Select the millet species grown locally.","Discuss rainfed suitability with an expert.","Use local sowing recommendations."]},
-{name:"Sorghum",e:"🌱",d:"Warm-season cereal with useful drought tolerance once established.",n:[30,90],p:[15,50],k:[15,60],ph:[5.5,8],temperature:[25,35],humidity:[30,70],rainfall:[400,1000],tips:["Choose grain or fodder type.","Avoid sowing into very dry soil.","Check local pest advisories."]},
-{name:"Sugarcane",e:"🎋",d:"Long-duration crop needing warmth, water and careful planning.",n:[80,180],p:[30,80],k:[40,120],ph:[6,8],temperature:[20,35],humidity:[60,90],rainfall:[1000,2000],tips:["Confirm water availability.","Check local market arrangements.","Use region-approved planting material."]},
-{name:"Pigeon pea",e:"🫘",d:"Pulse crop suited to warm conditions and some rainfed systems.",n:[10,40],p:[20,60],k:[15,50],ph:[5.5,7.5],temperature:[20,35],humidity:[40,75],rainfall:[600,1200],tips:["Avoid prolonged waterlogging.","Choose maturity suited to rainfall.","Follow local pest management advice."]},
-{name:"Soybean",e:"🫛",d:"Warm-season legume needing suitable moisture and drainage.",n:[10,40],p:[25,70],k:[25,80],ph:[6,7.5],temperature:[20,32],humidity:[50,80],rainfall:[450,1000],tips:["Ensure good drainage.","Follow local seed and inoculant advice.","Avoid water stress at flowering."]},
-{name:"Potato",e:"🥔",d:"Cool-season crop requiring suitable soil and water management.",n:[60,140],p:[30,80],k:[60,160],ph:[5,6.5],temperature:[15,25],humidity:[50,80],rainfall:[500,900],tips:["Use certified suitable seed tubers.","Avoid waterlogging.","Check storage and market access."]}
+const crops = [
+  { name: "Rice 🌾", d: "Warm, humid conditions and substantial water availability.", n:, p:, k:, ph: [5.0, 7.0], temperature:, humidity:, rainfall:, tips: ["Ensure proper bunding to retain standing water.", "Apply nitrogen in split doses for better yield.", "Monitor regularly for blast and sheath blight."] },
+  { name: "Wheat 🌿", d: "A cool-season cereal; avoid excessive heat during grain development.", n:, p:, k:, ph: [6.0, 7.5], temperature:, humidity:, rainfall:, tips: ["Sow timely to avoid terminal heat stress.", "Irrigate at critical crown root initiation stage.", "Use certified rust-resistant seed varieties."] },
+  { name: "Maize 🌽", d: "Versatile crop that needs suitable warmth and moisture.", n:, p:, k:, ph: [5.5, 7.5], temperature:, humidity:, rainfall:, tips: ["Ensure well-drained soil to prevent waterlogging.", "Control weeds early within the first 30 days.", "Apply zinc sulfate if leaves show pale stripes."] },
+  { name: "Cotton ☁️", d: "Warm-season crop commonly grown in well-drained soils.", n:, p:, k:, ph: [5.5, 8.0], temperature:, humidity:, rainfall:, tips: ["Avoid excess nitrogen to prevent heavy vegetative growth.", "Monitor for bollworms and sucking pests.", "Ensure good drainage during heavy monsoon spells."] },
+  { name: "Groundnut 🥜", d: "Often performs in warm conditions and well-drained soils.", n:, p:, k:, ph: [5.5, 7.0], temperature:, humidity:, rainfall:, tips: ["Apply gypsum at flowering for proper pod filling.", "Grow in loose, sandy-loam soil for easy pegging.", "Avoid water stagnation at all growth stages."] },
+  { name: "Chickpea 🌱", d: "Cool-season pulse that generally prefers moderate moisture.", n:, p:, k:, ph: [6.0, 8.0], temperature:, humidity:, rainfall:, tips: ["Treat seeds with Rhizobium culture before sowing.", "Avoid heavy irrigation during flowering.", "Nip terminal buds to encourage branching."] },
+  { name: "Millet 🌾", d: "Some millet types tolerate drier conditions; type is region-specific.", n:, p:, k:, ph: [5.5, 7.5], temperature:, humidity:, rainfall:, tips: ["Ideal for low-rainfall and dryland farming.", "Thin seedlings early to maintain proper spacing.", "Requires minimal chemical fertilizer inputs."] },
+  { name: "Sorghum 🌾", d: "Warm-season cereal with useful drought tolerance once established.", n:, p:, k:, ph: [5.5, 8.0], temperature:, humidity:, rainfall:, tips: ["Conserve soil moisture through mulching.", "Watch for shoot fly in early seedling stages.", "Harvest at physiological maturity to avoid grain mold."] },
+  { name: "Sugarcane 🎋", d: "Long-duration crop needing warmth, water and careful planning.", n:, p:, k:, ph: [6.0, 7.8], temperature:, humidity:, rainfall:, tips: ["Use healthy, disease-free three-budded setts.", "Perform earthing-up to prevent lodging.", "Maintain regular irrigation during the formative phase."] },
+  { name: "Pigeon pea 🌿", d: "Pulse crop suited to warm conditions and some rainfed systems.", n:, p:, k:, ph: [5.5, 7.5], temperature:, humidity:, rainfall:, tips: ["Ensure ridge-and-furrow planting to avoid wilt.", "Intercrop with short-duration cereals or pulses.", "Monitor for pod borer at flowering and podding."] },
+  { name: "Soybean 🫘", d: "Warm-season legume needing suitable moisture and drainage.", n:, p:, k:, ph: [6.0, 7.5], temperature:, humidity:, rainfall:, tips: ["Inoculate seeds with Bradyrhizobium japonicum.", "Keep fields weed-free during the first 45 days.", "Harvest promptly when pods turn yellow-brown."] },
+  { name: "Potato 🥔", d: "Cool-season crop requiring suitable soil and water management.", n:, p:, k:, ph: [5.0, 6.5], temperature:, humidity:, rainfall:, tips: ["Use certified disease-free seed tubers.", "Earth up ridges to prevent greening of tubers.", "Monitor closely for late blight in cool, humid weather."] }
 ];
-const ids=["nitrogen","phosphorus","potassium","ph","temperature","humidity","rainfall"];
-function getValues(){let v={};for(const id of ids){const el=document.getElementById(id);if(el.value.trim()==="")throw Error("Please enter "+id+".");v[id]=Number(el.value);if(!Number.isFinite(v[id])||el.validity.rangeUnderflow||el.validity.rangeOverflow)throw Error("Please enter a valid value for "+id+".");}return v;}
-function score(v,r){let d=v<r[0]?r[0]-v:v>r[1]?v-r[1]:0;return Math.max(0,1-d/(Math.max(r[1]-r[0],1)*.8));}
-function getMatches(v){return crops.map(c=>({...c,match:ids.reduce((s,k)=>s+score(v[k],c[k]),0)/ids.length})).sort((a,b)=>b.match-a.match).slice(0,3);}
+
+const ids = ["nitrogen", "phosphorus", "potassium", "ph", "temperature", "humidity", "rainfall"];
+
+function getValues() {
+  let v = {};
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === "") throw new Error("Please enter " + id);
+    v[id] = Number(el.value);
+  }
+  return v;
+}
+
+function score(v, c) {
+  let d = 0;
+  const keys = [
+    [v.nitrogen, c.n],
+    [v.phosphorus, c.p],
+    [v.potassium, c.k],
+    [v.ph, c.ph],
+    [v.temperature, c.temperature],
+    [v.humidity, c.humidity],
+    [v.rainfall, c.rainfall]
+  ];
+  keys.forEach(([val, range]) => {
+    if (val < range[0]) d += (range[0] - val) / (range[1] - range[0] || 1);
+    else if (val > range[1]) d += (val - range[1]) / (range[1] - range[0] || 1);
+  });
+  return Math.max(0, Math.round(100 - (d / keys.length) * 50));
+}
+
+function getMatches(v) {
+  return crops
+    .map((c) => ({ c, match: score(v, c) }))
+    .sort((a, b) => b.match - a.match)
+    .slice(0, 3);
+}
+
 document.getElementById("cropForm").addEventListener("submit", (e) => {
   e.preventDefault();
   try {
@@ -49,6 +82,14 @@ document.getElementById("cropForm").addEventListener("submit", (e) => {
     alert(err.message);
   }
 });
-document.getElementById("sampleBtn").addEventListener("click",()=>{const v={nitrogen:90,phosphorus:42,potassium:43,ph:6.5,temperature:26,humidity:80,rainfall:900};for(const [k,val] of Object.entries(v))document.getElementById(k).value=val;});
-document.getElementById("cropForm").addEventListener("reset",()=>document.getElementById("results").hidden=true);
-document.getElementById("printBtn").addEventListener("click",()=>window.print());
+
+document.getElementById("sampleBtn").addEventListener("click", () => {
+  const s = { nitrogen: 90, phosphorus: 42, potassium: 43, ph: 6.5, temperature: 25, humidity: 80, rainfall: 200 };
+  ids.forEach((id) => (document.getElementById(id).value = s[id]));
+});
+
+document.getElementById("cropForm").addEventListener("reset", () => {
+  document.getElementById("results").hidden = true;
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
