@@ -17,7 +17,38 @@ const ids=["nitrogen","phosphorus","potassium","ph","temperature","humidity","ra
 function getValues(){let v={};for(const id of ids){const el=document.getElementById(id);if(el.value.trim()==="")throw Error("Please enter "+id+".");v[id]=Number(el.value);if(!Number.isFinite(v[id])||el.validity.rangeUnderflow||el.validity.rangeOverflow)throw Error("Please enter a valid value for "+id+".");}return v;}
 function score(v,r){let d=v<r[0]?r[0]-v:v>r[1]?v-r[1]:0;return Math.max(0,1-d/(Math.max(r[1]-r[0],1)*.8));}
 function getMatches(v){return crops.map(c=>({...c,match:ids.reduce((s,k)=>s+score(v[k],c[k]),0)/ids.length})).sort((a,b)=>b.match-a.match).slice(0,3);}
-document.getElementById("cropForm").addEventListener("submit",e=>{e.preventDefault();try{const v=getValues(),matches=getMatches(v);document.getElementById("summary").textContent="Top matches based on your seven inputs. A match score is not a probability or yield estimate.";document.getElementById("cards").innerHTML=matches.map((c,i)=>`<article class="crop"><div class="crop-head"><span>${c.e}</span><span class="score">${Math.round(c.match*100)}% match</span></div><h3>${i+1}. ${c.name}</h3><p>${c.d}</p><b style="font-size:12px">Things to check</b><ul>${c.tips.map(t=>`<li>${t}</li>`).join("")}</ul></article>`).join("");document.getElementById("adviceText").textContent="The top demo match is "+matches[0].name+". Confirm soil texture, irrigation, district season, seed availability, pest risk and market price with a local agriculture expert before planting.";document.getElementById("results").hidden=false;document.getElementById("results").scrollIntoView({behavior:"smooth"});}catch(err){alert(err.message);}});
+document.getElementById("cropForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  try {
+    const v = getValues();
+    const matches = getMatches(v);
+    document.getElementById("summary").textContent = `Best match: ${matches[0].c.name} (${matches[0].match}% suitability)`;
+    const tbody = document.getElementById("tbody");
+    tbody.innerHTML = "";
+    const params = [
+      { label: "Nitrogen (N)", val: v.nitrogen, range: matches[0].c.n },
+      { label: "Phosphorus (P)", val: v.phosphorus, range: matches[0].c.p },
+      { label: "Potassium (K)", val: v.potassium, range: matches[0].c.k },
+      { label: "Soil pH", val: v.ph, range: matches[0].c.ph },
+      { label: "Temperature", val: v.temperature, range: matches[0].c.temperature },
+      { label: "Humidity", val: v.humidity, range: matches[0].c.humidity },
+      { label: "Rainfall", val: v.rainfall, range: matches[0].c.rainfall }
+    ];
+    params.forEach((p) => {
+      const ok = p.val >= p.range[0] && p.val <= p.range[1];
+      tbody.innerHTML += `<tr><td>${p.label}</td><td>${p.val}</td><td>${p.range[0]} – ${p.range[1]}</td><td>${ok ? "Optimal" : "Outside range"}</td></tr>`;
+    });
+    const list = document.getElementById("tips");
+    list.innerHTML = "";
+    matches[0].c.tips.forEach((t) => (list.innerHTML += `<li>${t}</li>`));
+    document.getElementById("cards").innerHTML = matches
+      .map((m, i) => `<article class="card"><h3>#${i + 1} ${m.c.name} (${m.match}%)</h3><p>${m.c.d}</p></article>`)
+      .join("");
+    document.getElementById("results").hidden = false;
+  } catch (err) {
+    alert(err.message);
+  }
+});
 document.getElementById("sampleBtn").addEventListener("click",()=>{const v={nitrogen:90,phosphorus:42,potassium:43,ph:6.5,temperature:26,humidity:80,rainfall:900};for(const [k,val] of Object.entries(v))document.getElementById(k).value=val;});
 document.getElementById("cropForm").addEventListener("reset",()=>document.getElementById("results").hidden=true);
 document.getElementById("printBtn").addEventListener("click",()=>window.print());
