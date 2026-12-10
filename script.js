@@ -13,21 +13,15 @@ const crops = [
   { name: "Potato 🥔", d: "Cool-season crop requiring suitable soil and water management.", n: new Array(80, 120), p: new Array(50, 75), k: new Array(45, 65), ph: new Array(5.0, 6.5), temperature: new Array(14, 22), humidity: new Array(70, 85), rainfall: new Array(60, 100), tips: ["Use certified disease-free seed tubers.", "Earth up ridges to prevent greening of tubers.", "Monitor closely for late blight in cool, humid weather."] }
 ];
 
-const labels = ["Nitrogen (N)", "Phosphorus (P)", "Potassium (K)", "Soil pH", "Temperature", "Humidity", "Rainfall"];
-const keys = ["nitrogen", "phosphorus", "potassium", "ph", "temperature", "humidity", "rainfall"];
-
-function getInputs() {
-  return Array.from(document.querySelectorAll("#cropForm input")).slice(0, 7);
-}
+const ids = ["nitrogen", "phosphorus", "potassium", "ph", "temperature", "humidity", "rainfall"];
 
 function getValues() {
-  const inputs = getInputs();
   let v = {};
-  keys.forEach((key, idx) => {
-    const el = inputs[idx];
-    if (!el || el.value.trim() === "") throw new Error("Please enter " + labels[idx]);
-    v[key] = Number(el.value);
-  });
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === "") throw new Error("Please enter " + id);
+    v[id] = Number(el.value);
+  }
   return v;
 }
 
@@ -83,25 +77,21 @@ document.getElementById("cropForm").addEventListener("submit", (e) => {
     document.getElementById("cards").innerHTML = matches
       .map((m, i) => `<article class="card"><h3>#${i + 1} ${m.c.name} (${m.match}%)</h3><p>${m.c.d}</p></article>`)
       .join("");
-    document.getElementById("results").hidden = false;
+    const resultsSection = document.getElementById("results");
+    resultsSection.hidden = false;
+    resultsSection.scrollIntoView({ behavior: "smooth" });
   } catch (err) {
     alert(err.message);
   }
 });
 
-const sampleBtn = document.getElementById("sampleBtn");
-if (sampleBtn) {
-  sampleBtn.addEventListener("click", () => {
-    const sampleVals = [90, 42, 43, 6.5, 25, 80, 200];
-    getInputs().forEach((el, idx) => (el.value = sampleVals[idx]));
-  });
-}
+document.getElementById("sampleBtn").addEventListener("click", () => {
+  const s = { nitrogen: 90, phosphorus: 42, potassium: 43, ph: 6.5, temperature: 25, humidity: 80, rainfall: 200 };
+  ids.forEach((id) => (document.getElementById(id).value = s[id]));
+});
 
 document.getElementById("cropForm").addEventListener("reset", () => {
   document.getElementById("results").hidden = true;
 });
 
-const printBtn = document.getElementById("printBtn");
-if (printBtn) {
-  printBtn.addEventListener("click", () => window.print());
-}
+document.getElementById("printBtn").addEventListener("click", () => window.print());

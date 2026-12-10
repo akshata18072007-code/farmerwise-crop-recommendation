@@ -1,22 +1,109 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FarmWise | Crop Recommendation</title><link rel="stylesheet" href="style.css"></head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmerWise — Crop Recommendation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
 <body>
-<header><a class="logo" href="#">🌱 FarmWise</a><nav><a href="#finder">Crop Finder</a><a href="#how">How it works</a><a href="#about">About</a></nav></header>
-<main>
-<section class="hero"><div><small>SMART FARMING • BETTER DECISIONS</small><h1>Choose the right crop<br><em>for your field.</em></h1><p>Enter your soil nutrients and weather conditions to explore crops that may suit your farm.</p><a class="cta" href="#finder">Find a suitable crop ↓</a></div><div class="hero-art">🌾 🌱 🌿</div></section>
-<section class="layout" id="finder"><div class="panel"><small>FIELD DETAILS</small><h2>Soil & weather parameters</h2><p class="muted">Enter values from your soil test and local weather information.</p>
-<form id="cropForm"><div class="fields">
-<label>Nitrogen (N) <span>kg/ha</span><input id="nitrogen" type="number" min="0" max="300" step="any" placeholder="e.g. 90" required></label>
-<label>Phosphorus (P) <span>kg/ha</span><input id="phosphorus" type="number" min="0" max="300" step="any" placeholder="e.g. 42" required></label>
-<label>Potassium (K) <span>kg/ha</span><input id="potassium" type="number" min="0" max="300" step="any" placeholder="e.g. 43" required></label>
-<label>Soil pH <span>0–14</span><input id="ph" type="number" min="0" max="14" step=".1" placeholder="e.g. 6.5" required></label>
-<label>Temperature <span>°C</span><input id="temperature" type="number" min="-5" max="60" step="any" placeholder="e.g. 26" required></label>
-<label>Humidity <span>%</span><input id="humidity" type="number" min="0" max="100" step="any" placeholder="e.g. 80" required></label>
-<label class="wide">Rainfall <span>mm (seasonal estimate)</span><input id="rainfall" type="number" min="0" max="5000" step="any" placeholder="e.g. 900" required></label>
-</div><div class="actions"><button class="primary" type="submit">Recommend crops →</button><button class="secondary" type="button" id="sampleBtn">Use sample values</button><button class="clear" type="reset">Clear form</button></div><p class="hint">Use a soil-test report for N, P, K and pH. Rainfall should represent the growing season.</p></form></div>
-<aside><div class="panel"><div class="emoji">🧪</div><h3>Where can I find these values?</h3><p>Ask a soil testing laboratory or recognised soil health service for N, P, K and pH. Use local weather information for temperature, humidity and seasonal rainfall.</p></div><div class="panel tip"><div class="emoji">💡</div><div><h3>Good to know</h3><p>Crop choice also depends on district, soil texture, irrigation, seed variety, pests and market access.</p></div></div></aside></section>
-<section id="results" hidden><small>YOUR FIELD REPORT</small><h2>Crop recommendations</h2><p class="muted" id="summary"></p><div id="cards" class="cards"></div><div class="advice"><b>Before you plant</b><p id="adviceText"></p></div><p class="disclaimer">Educational prototype only. It uses approximate crop-condition ranges, not a validated machine-learning prediction. Confirm with your local agriculture officer or Krishi Vigyan Kendra (KVK) before investing in seed, fertiliser or irrigation.</p><button class="secondary" id="printBtn" type="button">Print report</button></section>
-<section id="how" class="how"><small>SIMPLE PROCESS</small><h2>How FarmWise works</h2><div class="steps"><article><b>1</b><h3>Enter field values</h3><p>Add N, P, K, pH, temperature, humidity and rainfall.</p></article><article><b>2</b><h3>Compare conditions</h3><p>The demo compares your values with approximate crop ranges.</p></article><article><b>3</b><h3>Review suggestions</h3><p>See the best-scoring matches and checks before planting.</p></article></div></section>
-<section id="about" class="about"><div><small>ABOUT FARMWISE</small><h2>Technology that supports farmers.</h2></div><p>A farmer-friendly demonstration website. It can later be connected to a locally validated machine-learning model and regional agriculture data.</p></section>
-</main><footer>🌱 FarmWise Crop Recommendation <span>Educational prototype • Verify locally before planting</span></footer><script src="script.js"></script></body></html>
+  <header class="topbar">
+    <div class="container header-flex">
+      <div>
+        <h1>🌱 FarmerWise</h1>
+        <p>Smart Soil & Weather Crop Recommendation</p>
+      </div>
+      <a href="#results" class="badge">Live Predictor</a>
+    </div>
+  </header>
+
+  <main class="container grid">
+    <section class="panel">
+      <h2>Soil & Weather Parameters</h2>
+      <p class="sub">Enter your farm's soil nutrients and local weather conditions.</p>
+
+      <form id="cropForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="nitrogen">Nitrogen (N) <small>(kg/ha)</small></label>
+            <input type="number" id="nitrogen" step="any" placeholder="e.g., 90" required />
+          </div>
+          <div class="field">
+            <label for="phosphorus">Phosphorus (P) <small>(kg/ha)</small></label>
+            <input type="number" id="phosphorus" step="any" placeholder="e.g., 42" required />
+          </div>
+          <div class="field">
+            <label for="potassium">Potassium (K) <small>(kg/ha)</small></label>
+            <input type="number" id="potassium" step="any" placeholder="e.g., 43" required />
+          </div>
+          <div class="field">
+            <label for="ph">Soil pH <small>(0 – 14)</small></label>
+            <input type="number" id="ph" step="any" placeholder="e.g., 6.5" required />
+          </div>
+          <div class="field">
+            <label for="temperature">Temperature <small>(°C)</small></label>
+            <input type="number" id="temperature" step="any" placeholder="e.g., 25" required />
+          </div>
+          <div class="field">
+            <label for="humidity">Humidity <small>(%)</small></label>
+            <input type="number" id="humidity" step="any" placeholder="e.g., 80" required />
+          </div>
+          <div class="field full">
+            <label for="rainfall">Rainfall <small>(mm)</small></label>
+            <input type="number" id="rainfall" step="any" placeholder="e.g., 200" required />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Get crop recommendation</button>
+          <button type="button" id="sampleBtn" class="btn secondary">Load sample values</button>
+          <button type="reset" class="btn ghost">Clear form</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="sidebar">
+      <div class="info-box">
+        <h3>💡 How it works</h3>
+        <p>FarmerWise compares your NPK levels, pH, temperature, humidity, and rainfall against ideal crop thresholds to rank your top 3 best-suited crops.</p>
+      </div>
+      <div class="info-box">
+        <h3>📋 Quick Tip</h3>
+        <p>Click <strong>Load sample values</strong> to test the model instantly with standard soil test readings.</p>
+      </div>
+    </aside>
+  </main>
+
+  <section id="results" class="container panel results-panel" hidden>
+    <div class="results-header">
+      <div>
+        <h2>Recommended Crops</h2>
+        <p id="summary" class="summary-text"></p>
+      </div>
+      <button type="button" id="printBtn" class="btn secondary">Print Report</button>
+    </div>
+
+    <div id="cards" class="cards-grid"></div>
+
+    <h3>Parameter Suitability (Top Match)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Your Value</th>
+            <th>Ideal Range</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <h3>Actionable Farming Tips</h3>
+    <ul id="tips" class="tips-list"></ul>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

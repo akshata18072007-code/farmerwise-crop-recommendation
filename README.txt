@@ -1,27 +1,13 @@
-FARMWISE CROP RECOMMENDATION WEBSITE
+# 🌱 FarmerWise — Crop Recommendation System
 
-FILES
-- index.html: website page and farmer input form
-- style.css: responsive laptop/mobile design
-- script.js: input validation and demo crop matching
+A responsive web application that recommends the top 3 most suitable crops based on soil nutrient levels (N, P, K, pH) and local weather conditions (Temperature, Humidity, Rainfall).
 
-RUN LOCALLY
-1. Extract this ZIP.
-2. Open the folder in Visual Studio Code.
-3. Open index.html in a browser, or use VS Code Live Server.
-4. Enter N, P, K, soil pH, temperature, humidity and seasonal rainfall.
-5. Click Recommend crops.
+## Live Demo
+[View Live Website](https://github.io)
 
-PUBLISH A PUBLIC WEBSITE LINK WITH GITHUB PAGES
-1. Sign in to GitHub and create a new public repository, e.g. farmwise-crop-recommendation.
-2. Upload index.html, style.css and script.js to the repository root.
-3. Open repository Settings -> Pages.
-4. Under Build and deployment, select Deploy from a branch.
-5. Select branch main and folder /(root), then Save.
-6. Wait for GitHub Pages to publish. The URL appears in Settings -> Pages.
-7. Open the URL on a phone to test it, then share it with farmers.
-
-IMPORTANT
-This is a working front-end prototype. It ranks 12 crops using approximate illustrative ranges in script.js. It is NOT a trained AI/ML model, does not use live weather, and cannot guarantee crop suitability or yield. Have the ranges reviewed and localised by qualified agricultural experts before real-world use. For a genuine ML project, train and validate a model using reliable labelled data from the target region, then connect the website to a backend API.
-
-Possible future additions: farmer login and saved profiles (backend/database), district selection and local crop calendar, Kannada and other language support, live weather API, soil-test upload/PDF report, validated ML model API and admin dashboard.
+## Features
+- **Instant Crop Ranking:** Evaluates 7 agricultural parameters to display the top 3 matching crops with suitability percentages.
+- **Parameter Comparison Table:** Highlights whether each soil and weather reading is optimal or outside the ideal range.
+- **Actionable Farming Tips:** Provides practical cultivation advice for the top recommended crop.
+- **Sample Preset & Print Report:** One-click sample data loader and print-ready recommendation report.
+-
