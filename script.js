@@ -1,136 +1,216 @@
+const BACKEND_URL = "https://onrender.com";
+
 document.addEventListener("DOMContentLoaded", () => {
-  const BASE_URL = "https://onrender.com";
+  // 1. Auto-detect your existing 7 input fields regardless of exact ID casing
+  const findInput = (keys) => {
+    for (const k of keys) {
+      const el =
+        document.getElementById(k) ||
+        document.querySelector(`input[name="${k}" i]`) ||
+        document.querySelector(`input[id*="${k}" i]`);
+      if (el) return el;
+    }
+    return null;
+  };
 
-  // Automatically locate inputs by ID, name, placeholder, or order on the page
-  const allInputs = Array.from(document.querySelectorAll("input[type='number'], input[type='text']"));
-  const findInput = (keywords, fallbackIndex) => {
-    return (
-      allInputs.find((el) =>
-        keywords.some((k) => (el.id + " " + el.name + " " + el.placeholder).toLowerCase().includes(k))
-      ) || allInputs[fallbackIndex]
+  const inputN = findInput(["N", "nitrogen", "n"]);
+  const inputP = findInput(["P", "phosphorus", "p"]);
+  const inputK = findInput(["K", "potassium", "k"]);
+  const inputTemp = findInput(["temperature", "temp"]);
+  const inputHumidity = findInput(["humidity"]);
+  const inputPh = findInput(["ph", "pH"]);
+  const inputRainfall = findInput(["rainfall", "rain"]);
+
+  if (!inputN || !inputP || !inputK || !inputTemp || !inputHumidity || !inputPh || !inputRainfall) {
+    console.error("FarmerWise: Could not locate all 7 input boxes in index.html.");
+    return;
+  }
+
+  // 2. Inject the 4 Systematic Dropdowns cleanly above your existing form inputs
+  const formOrContainer = inputN.closest("form") || inputN.parentElement.parentElement;
+  const referenceInputStyle = window.getComputedStyle(inputN);
+
+  const dropdownWrapper = document.createElement("div");
+  dropdownWrapper.id = "systematic-region-controls";
+  dropdownWrapper.style.cssText =
+    "display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0;";
+
+  const createDropdownField = (id, labelText) => {
+    const wrapper = document.createElement("div");
+    const label = document.createElement("label");
+    label.htmlFor = id;
+    label.textContent = labelText;
+    label.style.cssText = "display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem;";
+
+    const select = document.createElement("select");
+    select.id = id;
+    select.style.cssText = `
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: ${referenceInputStyle.borderRadius || "8px"};
+      background-color: #ffffff;
+      font-size: 0.95rem;
+      color: inherit;
+    `;
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(select);
+    dropdownWrapper.appendChild(wrapper);
+    return select;
+  };
+
+  const stateSelect = createDropdownField("fw-state", "State / UT");
+  const districtSelect = createDropdownField("fw-district", "District");
+  const soilSelect = createDropdownField("fw-soil", "Soil Type");
+  const seasonSelect = createDropdownField("fw-season", "Season");
+
+  ["Kharif (Monsoon)", "Rabi (Winter)", "Zaid (Summer)"].forEach((season) => {
+    const opt = document.createElement("option");
+    opt.value = season;
+    opt.textContent = season;
+    seasonSelect.appendChild(opt);
+  });
+
+  formOrContainer.insertBefore(dropdownWrapper, formOrContainer.firstChild);
+
+  // 3. Populate All States & Districts Systematically
+  const applySystematicValues = () => {
+    if (typeof getSystematicAgroValues !== "function") return;
+    const values = getSystematicAgroValues(
+      stateSelect.value,
+      districtSelect.value,
+      soilSelect.value,
+      seasonSelect.value
     );
+
+    inputN.value = values.N;
+    inputP.value = values.P;
+    inputK.value = values.K;
+    inputTemp.value = values.temperature;
+    inputHumidity.value = values.humidity;
+    inputPh.value = values.ph;
+    inputRainfall.value = values.rainfall;
   };
 
-  const inputs = {
-    N: findInput(["nitrogen", "n"], 0),
-    P: findInput(["phosphorus", "p"], 1),
-    K: findInput(["potassium", "k"], 2),
-    temperature: findInput(["temp"], 3),
-    humidity: findInput(["humid"], 4),
-    ph: findInput(["ph"], 5),
-    rainfall: findInput(["rain"], 6),
+  const updateDistrictsAndSoils = (preferredDistrict = null) => {
+    const stateData = INDIA_STATES_DISTRICTS[stateSelect.value];
+    if (!stateData) return;
+
+    districtSelect.innerHTML = stateData.districts
+      .map((d) => `<option value="${d}">${d}</option>`)
+      .join("");
+
+    if (preferredDistrict && stateData.districts.includes(preferredDistrict)) {
+      districtSelect.value = preferredDistrict;
+    }
+
+    soilSelect.innerHTML = stateData.soils
+      .map((s) => `<option value="${s}">${s}</option>`)
+      .join("");
+
+    applySystematicValues();
   };
 
-  // Locate buttons by ID or text
+  if (typeof INDIA_STATES_DISTRICTS !== "undefined") {
+    const states = Object.keys(INDIA_STATES_DISTRICTS).sort();
+    stateSelect.innerHTML = states.map((s) => `<option value="${s}">${s}</option>`).join("");
+    if (INDIA_STATES_DISTRICTS["Karnataka"]) {
+      stateSelect.value = "Karnataka";
+    }
+    updateDistrictsAndSoils("Vijayapura");
+  }
+
+  stateSelect.addEventListener("change", () => updateDistrictsAndSoils());
+  districtSelect.addEventListener("change", applySystematicValues);
+  soilSelect.addEventListener("change", applySystematicValues);
+  seasonSelect.addEventListener("change", applySystematicValues);
+
+  // 4. Hook up "Load sample" button (if present) to reset to current region's systematic values instead of random numbers
   const buttons = Array.from(document.querySelectorAll("button"));
-  const recommendBtn =
-    document.getElementById("recommend-btn") ||
-    buttons.find((b) => b.textContent.toLowerCase().includes("recommend"));
-  const sampleBtn =
-    document.getElementById("sample-btn") ||
-    buttons.find((b) => b.textContent.toLowerCase().includes("sample"));
-  const clearBtn =
-    document.getElementById("clear-btn") ||
-    buttons.find((b) => b.textContent.toLowerCase().includes("clear"));
-
-  const form = document.querySelector("form");
-  const resultSection = document.getElementById("result-section") || document.getElementById("result");
-
-  function showResult(cropName, isError = false) {
-    if (!resultSection) {
-      alert(isError ? cropName : "Recommended Crop: " + cropName);
-      return;
-    }
-    resultSection.classList.remove("hidden");
-    resultSection.style.display = "block";
-
-    const textTarget =
-      resultSection.querySelector("#crop-name, #recommended-crop, #crop-result, h2, h3, p, span");
-    if (textTarget && !isError) {
-      textTarget.textContent = cropName;
-    } else {
-      resultSection.innerHTML = isError
-        ? `<p style="color: red; font-weight: bold;">${cropName}</p>`
-        : `<h3>Recommended Crop: <span style="color: #2e7d32;">${cropName}</span></h3>`;
-    }
-  }
-
-  async function postToEndpoint(endpoint, payload) {
-    return fetch(`${BASE_URL}${endpoint}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  }
-
-  async function handleRecommend(e) {
-    if (e) e.preventDefault();
-
-    const payload = {
-      N: parseFloat(inputs.N?.value),
-      P: parseFloat(inputs.P?.value),
-      K: parseFloat(inputs.K?.value),
-      temperature: parseFloat(inputs.temperature?.value),
-      humidity: parseFloat(inputs.humidity?.value),
-      ph: parseFloat(inputs.ph?.value),
-      rainfall: parseFloat(inputs.rainfall?.value),
-    };
-
-    if (Object.values(payload).some((val) => isNaN(val))) {
-      showResult("Please fill in all 7 soil and weather values.", true);
-      return;
-    }
-
-    if (recommendBtn) recommendBtn.textContent = "Predicting...";
-
-    try {
-      // Try /predict first; if 404, try /recommend
-      let response = await postToEndpoint("/predict", payload);
-      if (response.status === 404) {
-        response = await postToEndpoint("/recommend", payload);
-      }
-
-      if (!response.ok) throw new Error(`Server returned status ${response.status}`);
-
-      const data = await response.json();
-      const crop = data.crop || data.prediction || data.recommended_crop || JSON.stringify(data);
-      showResult(crop);
-    } catch (err) {
-      console.error("Prediction error:", err);
-      showResult("Backend waking up or unreachable. Wait 30 seconds and click Get crop recommendation again.", true);
-    } finally {
-      if (recommendBtn) recommendBtn.textContent = "Get crop recommendation";
-    }
-  }
-
-  if (form) {
-    form.addEventListener("submit", handleRecommend);
-  } else if (recommendBtn) {
-    recommendBtn.addEventListener("click", handleRecommend);
-  }
-
+  const sampleBtn = buttons.find((b) => /sample/i.test(b.textContent));
   if (sampleBtn) {
+    sampleBtn.type = "button";
     sampleBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      const samples = [
-        { N: 90, P: 42, K: 43, temperature: 20.8, humidity: 82.0, ph: 6.5, rainfall: 202.9 },
-        { N: 20, P: 67, K: 20, temperature: 24.5, humidity: 62.0, ph: 6.8, rainfall: 70.5 },
-        { N: 105, P: 18, K: 30, temperature: 25.3, humidity: 58.0, ph: 6.7, rainfall: 158.0 },
-      ];
-      const pick = samples[Math.floor(Math.random() * samples.length)];
-      Object.keys(inputs).forEach((key) => {
-        if (inputs[key]) inputs[key].value = pick[key];
-      });
-    });
+      e.stopImmediatePropagation();
+      applySystematicValues();
+    }, true);
   }
 
-  if (clearBtn) {
-    clearBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      Object.values(inputs).forEach((el) => {
-        if (el) el.value = "";
+  // 5. Handle Prediction Request to Render Backend
+  const predictBtn =
+    buttons.find((b) => /predict|recommend/i.test(b.textContent)) ||
+    document.querySelector('button[type="submit"]');
+
+  const handlePredict = async (e) => {
+    if (e) e.preventDefault();
+
+    const originalText = predictBtn ? predictBtn.textContent : "Get Crop Recommendation";
+    if (predictBtn) {
+      predictBtn.disabled = true;
+      predictBtn.textContent = "Analyzing...";
+    }
+
+    const payload = {
+      N: Number(inputN.value),
+      P: Number(inputP.value),
+      K: Number(inputK.value),
+      temperature: Number(inputTemp.value),
+      humidity: Number(inputHumidity.value),
+      ph: Number(inputPh.value),
+      rainfall: Number(inputRainfall.value)
+    };
+
+    try {
+      const response = await fetch(BACKEND_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
       });
-      if (resultSection) resultSection.classList.add("hidden");
-    });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const cropName = data.crop || data.prediction || data.recommended_crop || JSON.stringify(data);
+
+      // Display result in your existing result box or create one if missing
+      let resultBox =
+        document.getElementById("result-section") ||
+        document.getElementById("result") ||
+        document.querySelector(".result");
+
+      if (!resultBox) {
+        resultBox = document.createElement("div");
+        resultBox.id = "result-section";
+        resultBox.style.cssText =
+          "margin-top: 18px; padding: 16px; border-radius: 10px; background: #ecfdf5; border: 1px solid #10b981; color: #065f46;";
+        formOrContainer.appendChild(resultBox);
+      }
+
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `
+        <h3 style="margin: 0 0 6px 0; font-size: 1.2rem;">Recommended Crop: <strong>${String(cropName).toUpperCase()}</strong></h3>
+        <p style="margin: 0; font-size: 0.9rem; opacity: 0.9;">
+          ${districtSelect.value}, ${stateSelect.value} • ${soilSelect.value} • ${seasonSelect.value}
+        </p>
+      `;
+    } catch (err) {
+      console.error("Render connection error:", err);
+      alert("Could not reach Render backend. Open https://farmerwise-backend-2.onrender.com in a browser tab first to wake it up, then try again.");
+    } finally {
+      if (predictBtn) {
+        predictBtn.disabled = false;
+        predictBtn.textContent = originalText;
+      }
+    }
+  };
+
+  if (inputN.closest("form")) {
+    inputN.closest("form").addEventListener("submit", handlePredict);
+  } else if (predictBtn) {
+    predictBtn.addEventListener("click", handlePredict);
   }
 });
