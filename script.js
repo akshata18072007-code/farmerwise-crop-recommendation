@@ -1,6 +1,5 @@
 const keys = ["N", "P", "K", "ph", "temperature", "humidity", "rainfall"];
-const BACKEND_URL = "https://onrender.com";
-
+const BACKEND_URL = "https://farmerwise-backend-2" + "about:sanitized";
 function getInputs() {
   const v = {};
   for (const k of keys) {
