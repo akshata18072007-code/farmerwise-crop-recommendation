@@ -1,148 +1,153 @@
 const BACKEND_URL = "https://farmerwise-backend-2.onrender.com";
 
-// 1. STATES, DISTRICTS AND SOIL TYPES
+
 const INDIA_STATES_DISTRICTS = {
-  Karnataka: {
-    districts: ["Vijayapura", "Bagalkot", "Belagavi", "Bengaluru Urban", "Bengaluru Rural", "Raichur", "Kalaburagi", "Bidar", "Dharwad", "Gadag", "Haveri", "Koppal", "Ballari", "Mysuru", "Mandya", "Hassan", "Tumakuru", "Chitradurga", "Shivamogga", "Udupi", "Dakshina Kannada"],
-    soils: ["Black Soil", "Red Soil", "Alluvial Soil", "Laterite Soil"]
-  },
-  Maharashtra: {
-    districts: ["Pune", "Mumbai", "Nashik", "Nagpur", "Solapur", "Kolhapur"],
-    soils: ["Black Soil", "Red Soil", "Alluvial Soil"]
-  },
-  Telangana: {
-    districts: ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam"],
-    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
-  },
-  "Andhra Pradesh": {
-    districts: ["Guntur", "Krishna", "Kurnool", "Nellore", "Chittoor"],
-    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
-  },
-  "Tamil Nadu": {
-    districts: ["Chennai", "Coimbatore", "Madurai", "Salem", "Thanjavur"],
-    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
-  },
-  Kerala: {
-    districts: ["Thiruvananthapuram", "Kochi", "Kozhikode", "Kannur"],
-    soils: ["Laterite Soil", "Red Soil", "Alluvial Soil"]
-  },
-  "Uttar Pradesh": {
-    districts: ["Lucknow", "Kanpur", "Agra", "Varanasi", "Prayagraj"],
-    soils: ["Alluvial Soil", "Black Soil", "Red Soil"]
-  },
-  Punjab: {
-    districts: ["Amritsar", "Ludhiana", "Patiala", "Jalandhar"],
-    soils: ["Alluvial Soil", "Sandy Soil"]
-  },
-  Haryana: {
-    districts: ["Gurugram", "Hisar", "Rohtak", "Karnal"],
-    soils: ["Alluvial Soil", "Sandy Soil"]
-  },
-  Rajasthan: {
-    districts: ["Jaipur", "Jodhpur", "Udaipur", "Kota"],
-    soils: ["Desert Soil", "Sandy Soil", "Black Soil"]
-  },
-  Gujarat: {
-    districts: ["Ahmedabad", "Surat", "Rajkot", "Vadodara"],
-    soils: ["Black Soil", "Alluvial Soil", "Sandy Soil"]
-  },
-  "Madhya Pradesh": {
-    districts: ["Bhopal", "Indore", "Ujjain", "Jabalpur"],
-    soils: ["Black Soil", "Red Soil", "Alluvial Soil"]
-  },
-  Bihar: {
-    districts: ["Patna", "Gaya", "Muzaffarpur", "Bhagalpur"],
-    soils: ["Alluvial Soil", "Clay Soil"]
-  },
-  "West Bengal": {
-    districts: ["Kolkata", "Howrah", "Darjeeling", "Malda"],
-    soils: ["Alluvial Soil", "Laterite Soil"]
-  },
-  Odisha: {
-    districts: ["Bhubaneswar", "Cuttack", "Puri", "Sambalpur"],
-    soils: ["Red Soil", "Alluvial Soil", "Laterite Soil"]
-  },
-  Assam: {
-    districts: ["Guwahati", "Dibrugarh", "Jorhat", "Silchar"],
-    soils: ["Alluvial Soil", "Red Soil"]
-  },
-  Jharkhand: {
-    districts: ["Ranchi", "Dhanbad", "Bokaro", "Jamshedpur"],
-    soils: ["Red Soil", "Laterite Soil"]
-  },
-  Chhattisgarh: {
-    districts: ["Raipur", "Bilaspur", "Durg", "Bastar"],
-    soils: ["Red Soil", "Black Soil"]
-  },
-  Goa: {
-    districts: ["North Goa", "South Goa"],
+  "Andaman and Nicobar Islands": {
+    districts: ["Nicobar", "North and Middle Andaman", "South Andaman"],
     soils: ["Laterite Soil", "Alluvial Soil"]
   },
-  "Himachal Pradesh": {
-    districts: ["Shimla", "Kangra", "Mandi", "Kullu"],
-    soils: ["Mountain Soil", "Alluvial Soil"]
-  },
-  Uttarakhand: {
-    districts: ["Dehradun", "Haridwar", "Nainital", "Almora"],
-    soils: ["Mountain Soil", "Alluvial Soil"]
-  },
-  "Jammu and Kashmir": {
-    districts: ["Srinagar", "Jammu", "Anantnag", "Baramulla"],
-    soils: ["Mountain Soil", "Alluvial Soil"]
+  "Andhra Pradesh": {
+    districts: ["Alluri Sitharama Raju", "Anakapalli", "Ananthapuramu", "Annamayya", "Bapatla", "Chittoor", "Dr. B.R. Ambedkar Konaseema", "East Godavari", "Eluru", "Guntur", "Kakinada", "Krishna", "Kurnool", "Nandyal", "NTR", "Palnadu", "Parvathipuram Manyam", "Prakasam", "Sri Potti Sriramulu Nellore", "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa"],
+    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
   },
   "Arunachal Pradesh": {
-    districts: ["Itanagar", "Tawang", "Papum Pare"],
+    districts: ["Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle", "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
     soils: ["Mountain Soil", "Red Soil"]
   },
-  Manipur: {
-    districts: ["Imphal East", "Imphal West", "Thoubal"],
-    soils: ["Red Soil", "Alluvial Soil"]
-  },
-  Meghalaya: {
-    districts: ["Shillong", "Tura", "Jowai"],
-    soils: ["Red Soil", "Laterite Soil"]
-  },
-  Mizoram: {
-    districts: ["Aizawl", "Lunglei", "Champhai"],
-    soils: ["Red Soil", "Mountain Soil"]
-  },
-  Nagaland: {
-    districts: ["Kohima", "Dimapur", "Mokokchung"],
-    soils: ["Mountain Soil", "Red Soil"]
-  },
-  Tripura: {
-    districts: ["Agartala", "Udaipur", "Dharmanagar"],
-    soils: ["Red Soil", "Alluvial Soil"]
-  },
-  Delhi: {
-    districts: ["New Delhi", "North Delhi", "South Delhi"],
-    soils: ["Alluvial Soil"]
-  },
-  Puducherry: {
-    districts: ["Puducherry", "Karaikal", "Mahe", "Yanam"],
+  "Assam": {
+    districts: ["Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tamulpur", "Tinsukia", "Udalguri", "West Karbi Anglong"],
     soils: ["Alluvial Soil", "Red Soil"]
   },
-  Chandigarh: {
+  "Bihar": {
+    districts: ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
+    soils: ["Alluvial Soil", "Clay Soil"]
+  },
+  "Chandigarh": {
     districts: ["Chandigarh"],
     soils: ["Alluvial Soil"]
   },
-  "Andaman and Nicobar Islands": {
-    districts: ["South Andaman", "North and Middle Andaman"],
-    soils: ["Laterite Soil", "Alluvial Soil"]
-  },
-  Ladakh: {
-    districts: ["Leh", "Kargil"],
-    soils: ["Mountain Soil", "Sandy Soil"]
+  "Chhattisgarh": {
+    districts: ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Khairagarh-Chhuikhadan-Gandai", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Manendragarh-Chirmiri-Bharatpur", "Mohla-Manpur-Ambagarh Chowki", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti", "Sarangarh-Bilaigarh", "Sukma", "Surajpur", "Surguja"],
+    soils: ["Red Soil", "Black Soil"]
   },
   "Dadra and Nagar Haveli and Daman and Diu": {
     districts: ["Dadra and Nagar Haveli", "Daman", "Diu"],
     soils: ["Alluvial Soil", "Black Soil"]
   },
-  Lakshadweep: {
+  "Delhi": {
+    districts: ["Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"],
+    soils: ["Alluvial Soil"]
+  },
+  "Goa": {
+    districts: ["North Goa", "South Goa"],
+    soils: ["Laterite Soil", "Alluvial Soil"]
+  },
+  "Gujarat": {
+    districts: ["Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot", "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"],
+    soils: ["Black Soil", "Alluvial Soil", "Sandy Soil"]
+  },
+  "Haryana": {
+    districts: ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+    soils: ["Alluvial Soil", "Sandy Soil"]
+  },
+  "Himachal Pradesh": {
+    districts: ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+    soils: ["Mountain Soil", "Alluvial Soil"]
+  },
+  "Jammu and Kashmir": {
+    districts: ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+    soils: ["Mountain Soil", "Alluvial Soil"]
+  },
+  "Jharkhand": {
+    districts: ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahibganj", "Seraikela Kharsawan", "Simdega", "West Singhbhum"],
+    soils: ["Red Soil", "Laterite Soil"]
+  },
+  "Karnataka": {
+    districts: ["Bagalkot", "Ballari", "Belagavi", "Bengaluru Rural", "Bengaluru Urban", "Bidar", "Chamarajanagar", "Chikkaballapur", "Chikkamagaluru", "Chitradurga", "Dakshina Kannada", "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri", "Kalaburagi", "Kodagu", "Kolar", "Koppal", "Mandya", "Mysuru", "Raichur", "Ramanagara", "Shivamogga", "Tumakuru", "Udupi", "Uttara Kannada", "Vijayanagara", "Vijayapura", "Yadgir"],
+    soils: ["Black Soil", "Red Soil", "Alluvial Soil", "Laterite Soil"]
+  },
+  "Kerala": {
+    districts: ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
+    soils: ["Laterite Soil", "Red Soil", "Alluvial Soil"]
+  },
+  "Ladakh": {
+    districts: ["Kargil", "Leh"],
+    soils: ["Mountain Soil", "Sandy Soil"]
+  },
+  "Lakshadweep": {
     districts: ["Lakshadweep"],
     soils: ["Sandy Soil"]
+  },
+  "Madhya Pradesh": {
+    districts: ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Maihar", "Mandla", "Mandsaur", "Mauganj", "Morena", "Narmadapuram", "Narsinghpur", "Neemuch", "Niwari", "Pandhurna", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+    soils: ["Black Soil", "Red Soil", "Alluvial Soil"]
+  },
+  "Maharashtra": {
+    districts: ["Ahilyanagar", "Akola", "Amravati", "Beed", "Bhandara", "Buldhana", "Chandrapur", "Chhatrapati Sambhajinagar", "Dharashiv", "Dhule", "Gadchiroli", "Gondia", "Hingoli", "Jalgaon", "Jalna", "Kolhapur", "Latur", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nanded", "Nandurbar", "Nashik", "Palghar", "Parbhani", "Pune", "Raigad", "Ratnagiri", "Sangli", "Satara", "Sindhudurg", "Solapur", "Thane", "Wardha", "Washim", "Yavatmal"],
+    soils: ["Black Soil", "Red Soil", "Alluvial Soil"]
+  },
+  "Manipur": {
+    districts: ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
+    soils: ["Red Soil", "Alluvial Soil"]
+  },
+  "Meghalaya": {
+    districts: ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+    soils: ["Red Soil", "Laterite Soil"]
+  },
+  "Mizoram": {
+    districts: ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"],
+    soils: ["Red Soil", "Mountain Soil"]
+  },
+  "Nagaland": {
+    districts: ["Chümoukedima", "Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Niuland", "Noklak", "Peren", "Phek", "Shamator", "Tseminyü", "Tuensang", "Wokha", "Zünheboto"],
+    soils: ["Mountain Soil", "Red Soil"]
+  },
+  "Odisha": {
+    districts: ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Subarnapur", "Sundargarh"],
+    soils: ["Red Soil", "Alluvial Soil", "Laterite Soil"]
+  },
+  "Puducherry": {
+    districts: ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+    soils: ["Alluvial Soil", "Red Soil"]
+  },
+  "Punjab": {
+    districts: ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Malerkotla", "Mansa", "Moga", "Pathankot", "Patiala", "Rupnagar", "Sahibzada Ajit Singh Nagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Sri Muktsar Sahib", "Tarn Taran"],
+    soils: ["Alluvial Soil", "Sandy Soil"]
+  },
+  "Rajasthan": {
+    districts: ["Ajmer", "Alwar", "Anupgarh", "Balotra", "Banswara", "Baran", "Barmer", "Beawar", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Deeg", "Dholpur", "Didwana-Kuchaman", "Dudu", "Dungarpur", "Gangapur City", "Hanumangarh", "Jaipur", "Jaipur Rural", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Jodhpur Rural", "Karauli", "Kekri", "Khairthal-Tijara", "Kota", "Kotputli-Behror", "Nagaur", "Neem Ka Thana", "Pali", "Phalodi", "Pratapgarh", "Rajsamand", "Salumbar", "Sanchore", "Sawai Madhopur", "Shahpura", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+    soils: ["Desert Soil", "Sandy Soil", "Black Soil"]
+  },
+  "Sikkim": {
+    districts: ["Gangtok", "Gyalshing", "Mangan", "Namchi", "Pakyong", "Soreng"],
+    soils: ["Mountain Soil", "Red Soil"]
+  },
+  "Tamil Nadu": {
+    districts: ["Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore", "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram", "Kanyakumari", "Karur", "Krishnagiri", "Madurai", "Mayiladuthurai", "Nagapattinam", "Namakkal", "Nilgiris", "Perambalur", "Pudukkottai", "Ramanathapuram", "Ranipet", "Salem", "Sivaganga", "Tenkasi", "Thanjavur", "Theni", "Thoothukudi", "Tiruchirappalli", "Tirunelveli", "Tirupathur", "Tiruppur", "Tiruvallur", "Tiruvannamalai", "Tiruvarur", "Vellore", "Viluppuram", "Virudhunagar"],
+    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
+  },
+  "Telangana": {
+    districts: ["Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Kumuram Bheem Asifabad", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Rangareddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"],
+    soils: ["Red Soil", "Black Soil", "Alluvial Soil"]
+  },
+  "Tripura": {
+    districts: ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Unakoti", "West Tripura"],
+    soils: ["Red Soil", "Alluvial Soil"]
+  },
+  "Uttar Pradesh": {
+    districts: ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Raebareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
+    soils: ["Alluvial Soil", "Black Soil", "Red Soil"]
+  },
+  "Uttarakhand": {
+    districts: ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+    soils: ["Mountain Soil", "Alluvial Soil"]
+  },
+  "West Bengal": {
+    districts: ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"],
+    soils: ["Alluvial Soil", "Laterite Soil"]
   }
 };
+
 
 // 2. AGRICULTURAL DEFAULT VALUES
 // These are illustrative defaults, not measured local data.
