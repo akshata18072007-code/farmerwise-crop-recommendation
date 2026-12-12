@@ -357,9 +357,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await response.json();
 
       const cropName =
-        data.crop ||
-        data.prediction ||
-        data.recommended_crop;
+    (data.recommendations && data.recommendations[0] && data.recommendations[0].name) ||
+    data.crop ||
+    data.prediction ||
+    data.recommended_crop;
+
 
       if (!cropName) {
         throw new Error("Crop result not found.");
