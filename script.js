@@ -342,13 +342,13 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error("Please enter valid numerical values.");
       }
 
-      const response = await fetch(BACKEND_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(payload)
-      });
+      const response = await fetch(`${BACKEND_URL}/predict`, {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+});
 
       if (!response.ok) {
         throw new Error("Backend error: " + response.status);
