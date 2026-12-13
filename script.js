@@ -25,50 +25,35 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
-  // Convert the existing district text input into a dropdown.
+  // Convert district field into a dropdown.
   const districtSelect = document.createElement("select");
   districtSelect.id = "fw-district";
   districtSelect.name = districtField.name || "district";
   districtSelect.required = true;
+  districtSelect.disabled = true;
   districtSelect.innerHTML =
     '<option value="">Select State First</option>';
 
   districtField.replaceWith(districtSelect);
 
-  // Exact 14 features expected by the trained ML model.
+  // Six features expected by the new ML model.
   const featureIds = [
-    "soil_ph_h2o_0_5cm",
-    "soil_total_n_g_kg_0_5cm",
-    "soil_soc_g_kg_0_5cm",
-    "soil_clay_pct_0_5cm",
-    "soil_sand_pct_0_5cm",
-    "soil_silt_pct_0_5cm",
-    "temp_mean_c",
-    "temp_max_c",
-    "temp_min_c",
-    "humidity_pct",
-    "rainfall_mm",
-    "solar_mj_m2_day",
-    "wind_m_s",
-    "elevation_m"
+    "N",
+    "P",
+    "K",
+    "ph",
+    "temperature",
+    "rainfall"
   ];
 
-  // Example values for demonstration only.
+  // Demonstration values only.
   const sampleValues = {
-    soil_ph_h2o_0_5cm: 6.5,
-    soil_total_n_g_kg_0_5cm: 1.2,
-    soil_soc_g_kg_0_5cm: 15,
-    soil_clay_pct_0_5cm: 25,
-    soil_sand_pct_0_5cm: 40,
-    soil_silt_pct_0_5cm: 35,
-    temp_mean_c: 25,
-    temp_max_c: 32,
-    temp_min_c: 19,
-    humidity_pct: 70,
-    rainfall_mm: 100,
-    solar_mj_m2_day: 18,
-    wind_m_s: 2,
-    elevation_m: 900
+    N: 90,
+    P: 42,
+    K: 43,
+    ph: 6.5,
+    temperature: 25,
+    rainfall: 100
   };
 
   function showError(message) {
@@ -79,7 +64,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tips.innerHTML = "";
   }
 
-  // Load all Indian States and Union Territories.
+  // Load Indian States and Union Territories.
   async function loadStates() {
     stateSelect.disabled = true;
     stateSelect.innerHTML =
@@ -121,7 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Load districts belonging to the selected state.
+  // Load districts for selected state.
   async function loadDistricts(stateCode) {
     districtSelect.disabled = true;
     districtSelect.innerHTML =
@@ -176,7 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadDistricts(stateSelect.value);
   });
 
-  // Fill sample values and sample location.
+  // Fill demonstration values.
   sampleBtn.addEventListener("click", async () => {
     featureIds.forEach(id => {
       const input = document.getElementById(id);
@@ -191,7 +176,7 @@ document.addEventListener("DOMContentLoaded", () => {
     seasonSelect.value = "Kharif (Monsoon)";
   });
 
-  // Display backend errors.
+  // Display crop recommendations.
   function displayRecommendations(data) {
     const recommendations = data.recommendations || [];
 
@@ -249,9 +234,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const information = [
-      "FarmerWise uses machine learning to analyse the soil and weather parameters provided by the user and generate crop recommendations.",
-      "The system compares different crop predictions and displays their probabilities and scores to help users understand the recommended crop options.",
-      "FarmerWise provides data-driven insights that support farmers in selecting suitable crops based on the given agricultural conditions."
+      "FarmerWise analyses the six soil and weather parameters entered by the user.",
+      "The machine learning model compares crop predictions and displays their probabilities and scores.",
+      "Use these results as decision-support information, not as a guarantee of crop performance."
     ];
 
     information.forEach(message => {
@@ -263,12 +248,17 @@ document.addEventListener("DOMContentLoaded", () => {
     results.scrollIntoView({ behavior: "smooth" });
   }
 
-  // Submit farm data to the ML backend.
+  // Send six numerical values to the backend.
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
     if (!stateSelect.value || !districtSelect.value) {
       showError("Please select both your state and district.");
+      return;
+    }
+
+    if (!soilSelect.value || !seasonSelect.value) {
+      showError("Please select soil type and season.");
       return;
     }
 
@@ -293,27 +283,13 @@ document.addEventListener("DOMContentLoaded", () => {
       payload[id] = Number(value);
     }
 
-    // Validate soil texture percentages.
-    const textureTotal =
-      payload.soil_clay_pct_0_5cm +
-      payload.soil_sand_pct_0_5cm +
-      payload.soil_silt_pct_0_5cm;
-
-    if (Math.abs(textureTotal - 100) > 1) {
-      showError(
-        `Clay, sand and silt percentages should total 100. Your total is ${textureTotal}.`
-      );
+    if (payload.ph < 0 || payload.ph > 14) {
+      showError("Soil pH must be between 0 and 14.");
       return;
     }
 
-    // Validate temperature order.
-    if (
-      payload.temp_min_c > payload.temp_mean_c ||
-      payload.temp_mean_c > payload.temp_max_c
-    ) {
-      showError(
-        "Temperature values should follow: minimum ≤ mean ≤ maximum."
-      );
+    if (payload.rainfall < 0) {
+      showError("Rainfall cannot be negative.");
       return;
     }
 
@@ -351,8 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const farmDetails = document.createElement("p");
       farmDetails.textContent =
         `Farm Location: ${stateSelect.options[stateSelect.selectedIndex].text}, ` +
-        `${districtSelect.value} | ` +
-        `Soil: ${soilSelect.value} | ` +
+        `${districtSelect.value} | Soil: ${soilSelect.value} | ` +
         `Season: ${seasonSelect.value}`;
 
       summary.appendChild(document.createElement("br"));
@@ -369,7 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Reset location and results when the form is reset.
+  // Reset form and results.
   form.addEventListener("reset", () => {
     setTimeout(() => {
       districtSelect.innerHTML =
@@ -388,7 +363,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.print();
   });
 
-  // Start loading states.
   districtSelect.disabled = true;
   loadStates();
 });
