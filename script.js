@@ -4,7 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("cropForm");
 
   const stateSelect = document.getElementById("fw-state");
-  const districtSelect = document.getElementById("fw-district");
+  const districtInput = document.getElementById("fw-district");
   const soilSelect = document.getElementById("fw-soil");
   const seasonSelect = document.getElementById("fw-season");
 
@@ -16,17 +16,28 @@ document.addEventListener("DOMContentLoaded", () => {
   const sampleBtn = document.getElementById("sampleBtn");
   const printBtn = document.getElementById("printBtn");
 
-  // State options
+  // Check that required HTML elements exist.
+  if (
+    !form || !stateSelect || !districtInput ||
+    !soilSelect || !seasonSelect || !results ||
+    !summary || !cards || !tbody || !tips ||
+    !sampleBtn || !printBtn
+  ) {
+    console.error("FarmerWise: Some required HTML elements are missing.");
+    return;
+  }
+
+  // State and Union Territory options.
   const states = [
     "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
-    "Chhattisgarh", "Goa", "Gujarat", "Haryana", "Himachal Pradesh",
-    "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh",
-    "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland",
-    "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
-    "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand",
-    "West Bengal", "Andaman and Nicobar Islands", "Chandigarh",
-    "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep",
-    "Puducherry"
+    "Chhattisgarh", "Goa", "Gujarat", "Haryana",
+    "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
+    "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
+    "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan",
+    "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal",
+    "Andaman and Nicobar Islands", "Chandigarh", "Delhi",
+    "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
   ];
 
   states.forEach(state => {
@@ -36,16 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     stateSelect.appendChild(option);
   });
 
-  // Allow the user to enter a district name.
-  // The district name is saved as farm information, not sent to the model.
-  const districtInput = document.createElement("input");
-  districtInput.type = "text";
-  districtInput.id = "fw-district";
-  districtInput.placeholder = "Enter your district";
-  districtInput.required = true;
-  districtInput.className = districtSelect.className;
-  districtSelect.replaceWith(districtInput);
-
+  // Exact 14 features expected by the trained model.
   const featureIds = [
     "soil_ph_h2o_0_5cm",
     "soil_total_n_g_kg_0_5cm",
@@ -64,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   // Example values for testing only.
-  // These are not measured values for the selected location.
+  // These are not actual measurements for the selected farm.
   const sampleValues = {
     soil_ph_h2o_0_5cm: 6.5,
     soil_total_n_g_kg_0_5cm: 1.2,
@@ -82,6 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
     elevation_m: 900
   };
 
+  // Fill sample values.
   sampleBtn.addEventListener("click", () => {
     featureIds.forEach(id => {
       document.getElementById(id).value = sampleValues[id];
@@ -101,6 +104,7 @@ document.addEventListener("DOMContentLoaded", () => {
     tips.innerHTML = "";
   }
 
+  // Display predictions returned by the backend.
   function displayRecommendations(data) {
     const recommendations = data.recommendations || [];
 
@@ -111,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     results.hidden = false;
     summary.textContent =
-      "Here are the crops predicted by the FarmerWise machine learning model.";
+      "Crop predictions from the FarmerWise machine learning model:";
 
     cards.innerHTML = "";
     tbody.innerHTML = "";
@@ -130,6 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? score.toFixed(2)
         : "Not available";
 
+      // Recommendation card.
       const card = document.createElement("div");
       card.className = "result-card";
 
@@ -137,7 +142,8 @@ document.addEventListener("DOMContentLoaded", () => {
       heading.textContent = `${index + 1}. ${cropName}`;
 
       const probabilityPara = document.createElement("p");
-      probabilityPara.textContent = `Model probability: ${probabilityText}`;
+      probabilityPara.textContent =
+        `Model probability: ${probabilityText}`;
 
       const scorePara = document.createElement("p");
       scorePara.textContent = `Model score: ${scoreText}`;
@@ -145,6 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
       card.append(heading, probabilityPara, scorePara);
       cards.appendChild(card);
 
+      // Table row with all three columns.
       const row = document.createElement("tr");
 
       const cropCell = document.createElement("td");
@@ -153,7 +160,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const probabilityCell = document.createElement("td");
       probabilityCell.textContent = probabilityText;
 
-      row.append(cropCell, probabilityCell);
+      const scoreCell = document.createElement("td");
+      scoreCell.textContent = scoreText;
+
+      row.append(cropCell, probabilityCell, scoreCell);
       tbody.appendChild(row);
     });
 
@@ -172,13 +182,21 @@ document.addEventListener("DOMContentLoaded", () => {
     results.scrollIntoView({ behavior: "smooth" });
   }
 
+  // Submit farm data to the ML backend.
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
     const payload = {};
 
+    // Read and validate all 14 model features.
     for (const id of featureIds) {
       const input = document.getElementById(id);
+
+      if (!input) {
+        showError(`Missing input field: ${id}`);
+        return;
+      }
+
       const value = input.value.trim();
 
       if (value === "" || !Number.isFinite(Number(value))) {
@@ -190,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
       payload[id] = Number(value);
     }
 
-    // Check that the three soil texture percentages total approximately 100.
+    // Validate soil texture percentages.
     const textureTotal =
       payload.soil_clay_pct_0_5cm +
       payload.soil_sand_pct_0_5cm +
@@ -203,6 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    // Validate temperature order.
     if (
       payload.temp_min_c > payload.temp_mean_c ||
       payload.temp_mean_c > payload.temp_max_c
@@ -218,6 +237,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     button.disabled = true;
     button.textContent = "Getting recommendations...";
+
     results.hidden = false;
     summary.textContent = "Connecting to the FarmerWise ML model...";
     cards.innerHTML = "";
@@ -236,13 +256,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || data.message || "Prediction failed.");
+        throw new Error(
+          data.error || data.message || "Prediction failed."
+        );
       }
 
       displayRecommendations(data);
 
-      // Add the selected farm details to the report.
+      // Show farm details with the results.
       const farmDetails = document.createElement("p");
+
       farmDetails.textContent =
         `Location: ${stateSelect.value || "Not selected"}, ` +
         `${districtInput.value || "Not entered"} | ` +
@@ -264,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Print results.
   printBtn.addEventListener("click", () => {
     window.print();
   });
