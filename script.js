@@ -1,5 +1,200 @@
-    form.addEventListener("submit", async event => {
-    event.preventDefault();"
+const BACKEND_URL = "https://farmerwise-backend-1.onrender.com";
+const LOCATION_API = "https://india-lgd-index-api.vercel.app/v1";
+
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("cropForm");
+  const stateSelect = document.getElementById("fw-state");
+  const districtField = document.getElementById("fw-district");
+  const soilSelect = document.getElementById("fw-soil");
+  const seasonSelect = document.getElementById("fw-season");
+  const results = document.getElementById("results");
+  const summary = document.getElementById("summary");
+  const cards = document.getElementById("cards");
+  const tbody = document.getElementById("tbody");
+  const tips = document.getElementById("tips");
+  const sampleBtn = document.getElementById("sampleBtn");
+  const printBtn = document.getElementById("printBtn");
+
+  if (
+    !form || !stateSelect || !districtField ||
+    !soilSelect || !seasonSelect || !results ||
+    !summary || !cards || !tbody || !tips ||
+    !sampleBtn || !printBtn
+  ) {
+    console.error("FarmerWise: Required HTML elements are missing.");
+    return;
+  }
+
+  // Convert the existing district text input into a dropdown.
+  const districtSelect = document.createElement("select");
+  districtSelect.id = "fw-district";
+  districtSelect.name = districtField.name || "district";
+  districtSelect.required = true;
+  districtSelect.innerHTML =
+    '<option value="">Select State First</option>';
+
+  districtField.replaceWith(districtSelect);
+
+  // Exact 14 features expected by the trained ML model.
+  const featureIds = [
+    "soil_ph_h2o_0_5cm",
+    "soil_total_n_g_kg_0_5cm",
+    "soil_soc_g_kg_0_5cm",
+    "soil_clay_pct_0_5cm",
+    "soil_sand_pct_0_5cm",
+    "soil_silt_pct_0_5cm",
+    "temp_mean_c",
+    "temp_max_c",
+    "temp_min_c",
+    "humidity_pct",
+    "rainfall_mm",
+    "solar_mj_m2_day",
+    "wind_m_s",
+    "elevation_m"
+  ];
+
+  // Example values for demonstration only.
+  const sampleValues = {
+    soil_ph_h2o_0_5cm: 6.5,
+    soil_total_n_g_kg_0_5cm: 1.2,
+    soil_soc_g_kg_0_5cm: 15,
+    soil_clay_pct_0_5cm: 25,
+    soil_sand_pct_0_5cm: 40,
+    soil_silt_pct_0_5cm: 35,
+    temp_mean_c: 25,
+    temp_max_c: 32,
+    temp_min_c: 19,
+    humidity_pct: 70,
+    rainfall_mm: 100,
+    solar_mj_m2_day: 18,
+    wind_m_s: 2,
+    elevation_m: 900
+  };
+
+  function showError(message) {
+    results.hidden = false;
+    summary.textContent = message;
+    cards.innerHTML = "";
+    tbody.innerHTML = "";
+    tips.innerHTML = "";
+  }
+
+  // Load all Indian States and Union Territories.
+  async function loadStates() {
+    stateSelect.disabled = true;
+    stateSelect.innerHTML =
+      '<option value="">Loading states...</option>';
+
+    try {
+      const response = await fetch(`${LOCATION_API}/states`);
+
+      if (!response.ok) {
+        throw new Error("States API request failed.");
+      }
+
+      const result = await response.json();
+
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error("Invalid states response.");
+      }
+
+      stateSelect.innerHTML =
+        '<option value="">Select State / UT</option>';
+
+      result.data.sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+
+      result.data.forEach(state => {
+        const option = document.createElement("option");
+        option.value = state.code;
+        option.textContent = state.name;
+        stateSelect.appendChild(option);
+      });
+
+      stateSelect.disabled = false;
+
+    } catch (error) {
+      console.error("States loading error:", error);
+      stateSelect.innerHTML =
+        '<option value="">Could not load states. Refresh page.</option>';
+    }
+  }
+
+  // Load districts belonging to the selected state.
+  async function loadDistricts(stateCode) {
+    districtSelect.disabled = true;
+    districtSelect.innerHTML =
+      '<option value="">Loading districts...</option>';
+
+    if (!stateCode) {
+      districtSelect.innerHTML =
+        '<option value="">Select State First</option>';
+      return;
+    }
+
+    try {
+      const url = new URL(`${LOCATION_API}/districts`);
+      url.searchParams.set("state", stateCode);
+
+      const response = await fetch(url.toString());
+
+      if (!response.ok) {
+        throw new Error("Districts API request failed.");
+      }
+
+      const result = await response.json();
+
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error("Invalid districts response.");
+      }
+
+      districtSelect.innerHTML =
+        '<option value="">Select District</option>';
+
+      result.data.sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+
+      result.data.forEach(district => {
+        const option = document.createElement("option");
+        option.value = district.name;
+        option.textContent = district.name;
+        districtSelect.appendChild(option);
+      });
+
+      districtSelect.disabled = false;
+
+    } catch (error) {
+      console.error("District loading error:", error);
+      districtSelect.innerHTML =
+        '<option value="">Could not load districts. Try again.</option>';
+    }
+  }
+
+  stateSelect.addEventListener("change", () => {
+    loadDistricts(stateSelect.value);
+  });
+
+  // Fill sample values and sample location.
+  sampleBtn.addEventListener("click", async () => {
+    featureIds.forEach(id => {
+      const input = document.getElementById(id);
+      if (input) input.value = sampleValues[id];
+    });
+
+    stateSelect.value = "29";
+    await loadDistricts("29");
+
+    districtSelect.value = "Bengaluru Urban";
+    soilSelect.value = "Red Soil";
+    seasonSelect.value = "Kharif (Monsoon)";
+  });
+
+  // Display backend errors.
+  function displayRecommendations(data) {
+    const recommendations = data.recommendations || [];
+
     if (!recommendations.length) {
       showError("The model did not return any crop recommendations.");
       return;
@@ -26,7 +221,6 @@
         ? score.toFixed(2)
         : "Not available";
 
-      // Recommendation card.
       const card = document.createElement("div");
       card.className = "result-card";
 
@@ -43,26 +237,21 @@
       card.append(heading, probabilityPara, scorePara);
       cards.appendChild(card);
 
-      // Table row with all three columns.
       const row = document.createElement("tr");
 
-      const cropCell = document.createElement("td");
-      cropCell.textContent = cropName;
+      [cropName, probabilityText, scoreText].forEach(value => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
 
-      const probabilityCell = document.createElement("td");
-      probabilityCell.textContent = probabilityText;
-
-      const scoreCell = document.createElement("td");
-      scoreCell.textContent = scoreText;
-
-      row.append(cropCell, probabilityCell, scoreCell);
       tbody.appendChild(row);
     });
 
     const information = [
-      "These are machine learning predictions based on the values entered.",
-      "Model probability is not a guarantee of crop success or yield.",
-      "Confirm crop suitability with local agricultural experts before planting."
+      "These recommendations are generated by the FarmerWise Random Forest machine learning model using the soil and weather values provided.",
+      "The predicted probabilities indicate the model's confidence in its crop predictions and do not guarantee crop yield or farming success.",
+      "Farmers should verify local soil, climate and agricultural conditions before making planting decisions."
     ];
 
     information.forEach(message => {
@@ -75,10 +264,16 @@
   }
 
   // Submit farm data to the ML backend.
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!stateSelect.value || !districtSelect.value) {
+      showError("Please select both your state and district.");
+      return;
+    }
 
     const payload = {};
 
-    // Read and validate all 14 model features.
     for (const id of featureIds) {
       const input = document.getElementById(id);
 
@@ -106,6 +301,7 @@
 
     if (Math.abs(textureTotal - 100) > 1) {
       showError(
+        `Clay, sand and silt percentages should total 100. Your total is ${textureTotal}.`
       );
       return;
     }
@@ -152,21 +348,18 @@
 
       displayRecommendations(data);
 
-      // Show farm details with the results.
       const farmDetails = document.createElement("p");
-
       farmDetails.textContent =
-        `Location: ${stateSelect.value || "Not selected"}, ` +
-        `${districtInput.value || "Not entered"} | ` +
-        `Soil: ${soilSelect.value || "Not selected"} | ` +
-        `Season: ${seasonSelect.value || "Not selected"}`;
+        `Farm Location: ${stateSelect.options[stateSelect.selectedIndex].text}, ` +
+        `${districtSelect.value} | ` +
+        `Soil: ${soilSelect.value} | ` +
+        `Season: ${seasonSelect.value}`;
 
       summary.appendChild(document.createElement("br"));
       summary.appendChild(farmDetails);
 
     } catch (error) {
       console.error("FarmerWise prediction error:", error);
-
       showError(
         `Could not get recommendations: ${error.message}. Please try again.`
       );
@@ -176,8 +369,26 @@
     }
   });
 
-  // Print results.
+  // Reset location and results when the form is reset.
+  form.addEventListener("reset", () => {
+    setTimeout(() => {
+      districtSelect.innerHTML =
+        '<option value="">Select State First</option>';
+      districtSelect.disabled = true;
+
+      results.hidden = true;
+      summary.innerHTML = "";
+      cards.innerHTML = "";
+      tbody.innerHTML = "";
+      tips.innerHTML = "";
+    }, 0);
+  });
+
   printBtn.addEventListener("click", () => {
     window.print();
   });
+
+  // Start loading states.
+  districtSelect.disabled = true;
+  loadStates();
 });
