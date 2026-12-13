@@ -1,113 +1,5 @@
-const BACKEND_URL = "https://farmerwise-backend-1.onrender.com";
-
-document.addEventListener("DOMContentLoaded", () => {
-  const form = document.getElementById("cropForm");
-
-  const stateSelect = document.getElementById("fw-state");
-  const districtInput = document.getElementById("fw-district");
-  const soilSelect = document.getElementById("fw-soil");
-  const seasonSelect = document.getElementById("fw-season");
-
-  const results = document.getElementById("results");
-  const summary = document.getElementById("summary");
-  const cards = document.getElementById("cards");
-  const tbody = document.getElementById("tbody");
-  const tips = document.getElementById("tips");
-  const sampleBtn = document.getElementById("sampleBtn");
-  const printBtn = document.getElementById("printBtn");
-
-  // Check that required HTML elements exist.
-  if (
-    !form || !stateSelect || !districtInput ||
-    !soilSelect || !seasonSelect || !results ||
-    !summary || !cards || !tbody || !tips ||
-    !sampleBtn || !printBtn
-  ) {
-    console.error("FarmerWise: Some required HTML elements are missing.");
-    return;
-  }
-
-  // State and Union Territory options.
-  const states = [
-    "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
-    "Chhattisgarh", "Goa", "Gujarat", "Haryana",
-    "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala",
-    "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
-    "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan",
-    "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
-    "Uttar Pradesh", "Uttarakhand", "West Bengal",
-    "Andaman and Nicobar Islands", "Chandigarh", "Delhi",
-    "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
-  ];
-
-  states.forEach(state => {
-    const option = document.createElement("option");
-    option.value = state;
-    option.textContent = state;
-    stateSelect.appendChild(option);
-  });
-
-  // Exact 14 features expected by the trained model.
-  const featureIds = [
-    "soil_ph_h2o_0_5cm",
-    "soil_total_n_g_kg_0_5cm",
-    "soil_soc_g_kg_0_5cm",
-    "soil_clay_pct_0_5cm",
-    "soil_sand_pct_0_5cm",
-    "soil_silt_pct_0_5cm",
-    "temp_mean_c",
-    "temp_max_c",
-    "temp_min_c",
-    "humidity_pct",
-    "rainfall_mm",
-    "solar_mj_m2_day",
-    "wind_m_s",
-    "elevation_m"
-  ];
-
-  // Example values for testing only.
-  // These are not actual measurements for the selected farm.
-  const sampleValues = {
-    soil_ph_h2o_0_5cm: 6.5,
-    soil_total_n_g_kg_0_5cm: 1.2,
-    soil_soc_g_kg_0_5cm: 15,
-    soil_clay_pct_0_5cm: 25,
-    soil_sand_pct_0_5cm: 40,
-    soil_silt_pct_0_5cm: 35,
-    temp_mean_c: 25,
-    temp_max_c: 32,
-    temp_min_c: 19,
-    humidity_pct: 70,
-    rainfall_mm: 100,
-    solar_mj_m2_day: 18,
-    wind_m_s: 2,
-    elevation_m: 900
-  };
-
-  // Fill sample values.
-  sampleBtn.addEventListener("click", () => {
-    featureIds.forEach(id => {
-      document.getElementById(id).value = sampleValues[id];
-    });
-
-    stateSelect.value = "Karnataka";
-    districtInput.value = "Bengaluru";
-    soilSelect.value = "Red Soil";
-    seasonSelect.value = "Kharif (Monsoon)";
-  });
-
-  function showError(message) {
-    results.hidden = false;
-    summary.textContent = message;
-    cards.innerHTML = "";
-    tbody.innerHTML = "";
-    tips.innerHTML = "";
-  }
-
-  // Display predictions returned by the backend.
-  function displayRecommendations(data) {
-    const recommendations = data.recommendations || [];
-
+    form.addEventListener("submit", async event => {
+    event.preventDefault();"
     if (!recommendations.length) {
       showError("The model did not return any crop recommendations.");
       return;
@@ -183,8 +75,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Submit farm data to the ML backend.
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
 
     const payload = {};
 
@@ -216,7 +106,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (Math.abs(textureTotal - 100) > 1) {
       showError(
-        `Clay, sand and silt percentages should total 100. Your total is ${textureTotal}.`
       );
       return;
     }
