@@ -234,9 +234,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const information = [
-      "FarmerWise analyses the six soil and weather parameters entered by the user.",
-      "The machine learning model compares crop predictions and displays their probabilities and scores.",
-      "Use these results as decision-support information, not as a guarantee of crop performance."
+      "FarmerWise analyses soil nutrients and weather conditions to identify crops suitable for the farmer's land.",
+      "The machine learning model ranks crops based on their suitability and provides clear recommendation scores and probabilities.",
+      "These insights help farmers make informed decisions, improve crop selection, and support better agricultural productivity."
     ];
 
     information.forEach(message => {
