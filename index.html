@@ -1,3 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FarmerWise - Crop Recommendation</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<form id="cropForm">
 <section class="panel">
   <h2>Farm Location</h2>
   <p class="sub">Select your farm location and growing conditions.</p>
@@ -44,3 +55,120 @@
 
   </div>
 </section>
+<!-- Soil and Weather Parameters -->
+<section class="panel">
+  <h2>Soil and Weather Parameters</h2>
+  <p class="sub">Enter your farm's soil and local weather conditions.</p>
+
+  <div class="form-grid">
+
+    <div class="field">
+      <label for="soil_ph_h2o_0_5cm">Soil pH</label>
+      <input type="number" step="any" id="soil_ph_h2o_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="soil_total_n_g_kg_0_5cm">Soil Nitrogen (g/kg)</label>
+      <input type="number" step="any" id="soil_total_n_g_kg_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="soil_soc_g_kg_0_5cm">Soil Organic Carbon (g/kg)</label>
+      <input type="number" step="any" id="soil_soc_g_kg_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="soil_clay_pct_0_5cm">Clay (%)</label>
+      <input type="number" step="any" id="soil_clay_pct_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="soil_sand_pct_0_5cm">Sand (%)</label>
+      <input type="number" step="any" id="soil_sand_pct_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="soil_silt_pct_0_5cm">Silt (%)</label>
+      <input type="number" step="any" id="soil_silt_pct_0_5cm" required>
+    </div>
+
+    <div class="field">
+      <label for="temp_mean_c">Mean Temperature (°C)</label>
+      <input type="number" step="any" id="temp_mean_c" required>
+    </div>
+
+    <div class="field">
+      <label for="temp_max_c">Maximum Temperature (°C)</label>
+      <input type="number" step="any" id="temp_max_c" required>
+    </div>
+
+    <div class="field">
+      <label for="temp_min_c">Minimum Temperature (°C)</label>
+      <input type="number" step="any" id="temp_min_c" required>
+    </div>
+
+    <div class="field">
+      <label for="humidity_pct">Humidity (%)</label>
+      <input type="number" step="any" id="humidity_pct" required>
+    </div>
+
+    <div class="field">
+      <label for="rainfall_mm">Rainfall (mm)</label>
+      <input type="number" step="any" id="rainfall_mm" required>
+    </div>
+
+    <div class="field">
+      <label for="solar_mj_m2_day">Solar Radiation (MJ/m²/day)</label>
+      <input type="number" step="any" id="solar_mj_m2_day" required>
+    </div>
+
+    <div class="field">
+      <label for="wind_m_s">Wind Speed (m/s)</label>
+      <input type="number" step="any" id="wind_m_s" required>
+    </div>
+
+    <div class="field">
+      <label for="elevation_m">Elevation (m)</label>
+      <input type="number" step="any" id="elevation_m" required>
+    </div>
+
+  </div>
+
+  <button type="button" id="sampleBtn">Fill Sample Values</button>
+  <button type="submit">Get Crop Recommendation</button>
+  <button type="reset">Reset</button>
+</section>
+</form>
+
+<!-- Crop Recommendation Results -->
+<section id="results" class="panel" hidden>
+  <h2>Crop Recommendations</h2>
+
+  <div id="summary"></div>
+
+  <div id="cards"></div>
+
+  <h3>Recommendation Details</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Crop</th>
+        <th>Probability</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+
+  <div id="tips"></div>
+
+  <button type="button" id="printBtn" onclick="window.print()">
+    Print Results
+  </button>
+</section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
